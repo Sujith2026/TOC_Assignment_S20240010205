@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive CYK &amp; CNF Parser | Rudrashetty Sujith | S20240010205</title>
+  <meta name="description"
+    content="An interactive simulator for Chomsky Normal Form conversion and CYK parsing algorithm with live DP table animation and parse tree visualization. Created by Rudrashetty Sujith (S20240010205)." />
+  <meta name="author" content="Rudrashetty Sujith, S20240010205" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!--Rudrashetty Sujith S20240010205-->
+  <!-- ═══════════════════════════════ HEADER ═══════════════════════════════ -->
+  <header class="site-header">
+    <div class="header-bg"></div>
+    <div class="header-content">
+      <div class="logo-group">
+        <div class="logo-icon">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="44" height="44" rx="10" stroke="url(#lg1)" stroke-width="2" />
+            <path d="M10 38 L24 10 L38 38" stroke="url(#lg2)" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M15 28 L24 10 L33 28" stroke="url(#lg3)" stroke-width="1.5" stroke-linecap="round"
+              stroke-dasharray="2 2" />
+            <circle cx="24" cy="10" r="2.5" fill="url(#lg1)" />
+            <circle cx="10" cy="38" r="2.5" fill="url(#lg2)" />
+            <circle cx="38" cy="38" r="2.5" fill="url(#lg2)" />
+            <defs>
+              <linearGradient id="lg1" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#7c3aed" />
+                <stop offset="1" stop-color="#2563eb" />
+              </linearGradient>
+              <linearGradient id="lg2" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#06b6d4" />
+                <stop offset="1" stop-color="#7c3aed" />
+              </linearGradient>
+              <linearGradient id="lg3" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#f59e0b" />
+                <stop offset="1" stop-color="#ec4899" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1 class="site-title">CYK &amp; CNF<span class="accent"> Parser</span></h1>
+          <p class="site-subtitle">Interactive Theory of Computation Simulator</p>
+          <p class="site-author">by <strong>Rudrashetty Sujith</strong> &nbsp;·&nbsp; S20240010205</p>
+        </div>
+      </div>
+      <nav class="header-nav">
+        <a href="#input-section" class="nav-link">Input</a>
+        <a href="#cnf-section" class="nav-link">CNF</a>
+        <a href="#cyk-section" class="nav-link">CYK</a>
+        <a href="#tree-section" class="nav-link">Tree</a>
+        <a href="#complexity-section" class="nav-link">Complexity</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
+  <section class="hero">
+    <div class="hero-particles" id="particles"></div>
+    <div class="hero-content">
+      <div class="badge">Theory of Computation</div>
+      <h2 class="hero-title">
+        Context-Free Grammar<br />
+        <span class="gradient-text">Parsing Visualizer</span>
+      </h2>
+      <p class="hero-desc">
+        Enter any Context-Free Grammar, watch it transform to Chomsky Normal Form step-by-step,
+        then see the CYK algorithm fill its dynamic programming table live — with a beautiful parse tree result.
+      </p>
+      <div class="hero-tags">
+        <span class="tag">CNF Conversion</span>
+        <span class="tag">CYK Algorithm</span>
+        <span class="tag">Live DP Table</span>
+        <span class="tag">Parse Tree</span>
+        <span class="tag">O(n³·|G|)</span>
+      </div>
+
+      <!-- Author card -->
+      <div class="hero-author-card">
+        <div class="author-avatar">RS</div>
+        <div class="author-info">
+          <div class="author-name">Rudrashetty Sujith</div>
+          <div class="author-meta">Roll No: S20240010205 &nbsp;·&nbsp; Theory of Computation Assignment</div>
+        </div>
+        <div class="author-badge">🎓</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ INPUT ═══════════════════════════════ -->
+  <section class="section" id="input-section">
+    <div class="container">
+      <div class="section-header">
+        <div class="step-badge">01</div>
+        <h2 class="section-title">Grammar Input</h2>
+        <p class="section-desc">Enter your Context-Free Grammar rules. Use <code>|</code> for alternatives. Terminals
+          are lowercase, non-terminals are uppercase.</p>
+      </div>
+
+      <div class="input-grid">
+        <!-- Grammar panel -->
+        <div class="glass-card">
+          <div class="card-header">
+            <span class="card-icon">⚙️</span>
+            <h3>CFG Rules</h3>
+            <div class="flex-grow"></div>
+            <button class="btn-ghost" onclick="loadExample('baab')">Example 1</button>
+            <button class="btn-ghost" onclick="loadExample('arithmetic')">Example 2</button>
+            <button class="btn-ghost" onclick="loadExample('palindrome')">Example 3</button>
+          </div>
+          <div class="card-body">
+            <label class="input-label">Production Rules</label>
+            <textarea id="grammar-input" class="code-textarea" spellcheck="false" placeholder="S -> AB | BC | a
+A -> BB | CC | a
+B -> CA | SB | b
+C -> AS | CS | b"></textarea>
+            <div class="input-hint">
+              <span>💡</span>
+              <span>Format: <code>NonTerminal -> production1 | production2</code>. Start symbol is the LHS of the first
+                rule.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- String input panel -->
+        <div class="glass-card">
+          <div class="card-header">
+            <span class="card-icon">🔤</span>
+            <h3>Input String & Settings</h3>
+          </div>
+          <div class="card-body">
+            <label class="input-label">String to Parse</label>
+            <input type="text" id="string-input" class="code-input" placeholder="baab" />
+
+            <label class="input-label" style="margin-top:1.5rem;">Animation Speed</label>
+            <div class="speed-row">
+              <span class="speed-label">Slow</span>
+              <input type="range" id="speed-slider" min="100" max="2000" value="800" step="100" class="range-slider" />
+              <span class="speed-label">Fast</span>
+            </div>
+            <div style="text-align:center;margin-top:.5rem;font-size:.85rem;color:var(--text-muted)">
+              Delay: <span id="speed-value">800</span>ms
+            </div>
+
+            <button class="btn-primary" id="parse-btn" onclick="startParsing()">
+              <span class="btn-icon">▶</span>
+              Run Full Simulation
+            </button>
+            <button class="btn-secondary" onclick="resetAll()">
+              <span class="btn-icon">↺</span>
+              Reset
+            </button>
+
+            <div id="error-box" class="error-box hidden"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ CNF SECTION ═══════════════════════════════ -->
+  <section class="section" id="cnf-section">
+    <div class="container">
+      <div class="section-header">
+        <div class="step-badge">02</div>
+        <h2 class="section-title">CNF Conversion</h2>
+        <p class="section-desc">Step-by-step transformation of your CFG into Chomsky Normal Form</p>
+      </div>
+      <div id="cnf-content" class="cnf-steps-container">
+        <div class="placeholder-card">
+          <div class="placeholder-icon">⚗️</div>
+          <p>Run the simulation to see CNF conversion steps</p>
+        </div>
+      </div>
+
+      <!-- Final CNF grammar — shown after step-by-step, before CYK -->
+      <div id="cnf-final" class="hidden" style="margin-top:2rem;"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ CYK TABLE ═══════════════════════════════ -->
+  <section class="section" id="cyk-section">
+    <div class="container">
+      <div class="section-header">
+        <div class="step-badge">03</div>
+        <h2 class="section-title">CYK Table (Live Fill)</h2>
+        <p class="section-desc">Watch the dynamic programming table fill row by row in real time</p>
+      </div>
+
+      <div id="cyk-controls" class="cyk-controls hidden">
+        <div class="cyk-legend">
+          <div class="legend-item">
+            <div class="legend-dot empty"></div><span>Empty</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot filling"></div><span>Filling</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot filled"></div><span>Non-empty</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot accept"></div><span>Accepted (Start)</span>
+          </div>
+        </div>
+        <div class="cyk-status-row">
+          <div class="cyk-progress-info" id="cyk-step-info">Step: —</div>
+          <button class="btn-ghost" id="pause-btn" onclick="togglePause()">⏸ Pause</button>
+        </div>
+      </div>
+
+      <div id="cyk-table-container">
+        <div class="placeholder-card">
+          <div class="placeholder-icon">📊</div>
+          <p>Run the simulation to see the CYK table</p>
+        </div>
+      </div>
+
+      <div id="cyk-explanation" class="cyk-explanation"></div>
+      <div id="verdict-box" class="verdict-box hidden"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ PARSE TREE ═══════════════════════════════ -->
+  <section class="section" id="tree-section">
+    <div class="container">
+      <div class="section-header">
+        <div class="step-badge">04</div>
+        <h2 class="section-title">Parse Tree</h2>
+        <p class="section-desc">Derivation tree showing how the grammar derives the input string</p>
+      </div>
+      <div id="tree-container">
+        <div class="placeholder-card">
+          <div class="placeholder-icon">🌳</div>
+          <p>Parse tree will appear after CYK completes</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ COMPLEXITY ═══════════════════════════════ -->
+  <section class="section" id="complexity-section">
+    <div class="container">
+      <div class="section-header">
+        <div class="step-badge">05</div>
+        <h2 class="section-title">Algorithms & Complexity</h2>
+        <p class="section-desc">Time & space complexity analysis of CNF conversion and CYK algorithm</p>
+      </div>
+
+      <div class="complexity-grid">
+        <!-- CNF Conversion -->
+        <div class="glass-card complexity-card">
+          <div class="card-header">
+            <span class="card-icon">🔄</span>
+            <h3>CNF Conversion Steps</h3>
+          </div>
+          <div class="card-body">
+            <div class="algo-step">
+              <div class="algo-num">1</div>
+              <div>
+                <strong>Add New Start Symbol S₀</strong>
+                <p>If S appears in right-hand side, add S₀ → S</p>
+                <code class="algo-code">S₀ → S</code>
+              </div>
+            </div>
+            <div class="algo-step">
+              <div class="algo-num">2</div>
+              <div>
+                <strong>Eliminate ε-productions</strong>
+                <p>Find nullable variables, remove A → ε (except start)</p>
+                <code class="algo-code">A → ε ⟹ remove & update rules</code>
+              </div>
+            </div>
+            <div class="algo-step">
+              <div class="algo-num">3</div>
+              <div>
+                <strong>Eliminate Unit Productions</strong>
+                <p>Remove A → B where B is a single non-terminal</p>
+                <code class="algo-code">A → B ⟹ A → (all rules of B)</code>
+              </div>
+            </div>
+            <div class="algo-step">
+              <div class="algo-num">4</div>
+              <div>
+                <strong>Eliminate Useless Symbols</strong>
+                <p>Remove unreachable and non-generating symbols</p>
+                <code class="algo-code">Remove unreachable variables</code>
+              </div>
+            </div>
+            <div class="algo-step">
+              <div class="algo-num">5</div>
+              <div>
+                <strong>Convert to CNF Proper</strong>
+                <p>Each rule becomes A → BC or A → a</p>
+                <code class="algo-code">A → BcD ⟹ A → BX, X → cD</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CYK Algorithm -->
+        <div class="glass-card complexity-card">
+          <div class="card-header">
+            <span class="card-icon">🧮</span>
+            <h3>CYK Algorithm</h3>
+          </div>
+          <div class="card-body">
+            <div class="pseudocode">
+              <div class="pseudo-title">CYK Pseudocode</div>
+              <pre class="pseudo-code">
+<span class="kw">function</span> CYK(w, G):
+  n ← |w|
+  
+  <span class="cm">// Initialize table</span>
+  <span class="kw">for</span> i = 1 <span class="kw">to</span> n:
+    table[i][1] ← {A | A→w[i] ∈ G}
+  
+  <span class="cm">// Fill table bottom-up</span>
+  <span class="kw">for</span> len = 2 <span class="kw">to</span> n:       <span class="cm">// span length</span>
+    <span class="kw">for</span> i = 1 <span class="kw">to</span> n-len+1: <span class="cm">// start pos</span>
+      <span class="kw">for</span> k = 1 <span class="kw">to</span> len-1: <span class="cm">// split point</span>
+        <span class="kw">for</span> A→BC ∈ G:
+          <span class="kw">if</span> B∈table[i][k]
+            <span class="kw">and</span> C∈table[i+k][len-k]:
+            table[i][len] ← table[i][len] ∪ {A}
+  
+  <span class="kw">return</span> S ∈ table[1][n]
+</pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Big-O Cards -->
+        <div class="glass-card complexity-card">
+          <div class="card-header">
+            <span class="card-icon">📈</span>
+            <h3>Complexity Analysis</h3>
+          </div>
+          <div class="card-body">
+            <div class="complexity-table">
+              <div class="ct-header">
+                <span>Component</span><span>Time</span><span>Space</span>
+              </div>
+              <div class="ct-row">
+                <span>CYK Fill</span>
+                <span class="bigO">O(n³·|G|)</span>
+                <span class="bigO">O(n²·|V|)</span>
+              </div>
+              <div class="ct-row">
+                <span>CNF Convert</span>
+                <span class="bigO">O(|G|²)</span>
+                <span class="bigO">O(|G|)</span>
+              </div>
+              <div class="ct-row">
+                <span>Parse Tree</span>
+                <span class="bigO">O(n²·|V|)</span>
+                <span class="bigO">O(n²·|V|)</span>
+              </div>
+            </div>
+
+            <div class="var-legend">
+              <div class="var-row"><code>n</code> = length of input string</div>
+              <div class="var-row"><code>|G|</code> = number of grammar rules</div>
+              <div class="var-row"><code>|V|</code> = number of non-terminals</div>
+            </div>
+
+            <div class="complexity-bars">
+              <div class="bar-item">
+                <span>n=5, |G|=10</span>
+                <div class="bar-track">
+                  <div class="bar-fill bar-optimal" style="width:25%" id="bar1"></div>
+                </div>
+                <span id="bar1-val">1250 ops</span>
+              </div>
+              <div class="bar-item">
+                <span>n=10, |G|=10</span>
+                <div class="bar-track">
+                  <div class="bar-fill bar-mid" style="width:50%" id="bar2"></div>
+                </div>
+                <span id="bar2-val">10000 ops</span>
+              </div>
+              <div class="bar-item">
+                <span>n=20, |G|=20</span>
+                <div class="bar-track">
+                  <div class="bar-fill bar-high" style="width:100%" id="bar3"></div>
+                </div>
+                <span id="bar3-val">160000 ops</span>
+              </div>
+            </div>
+
+            <div id="live-complexity" class="live-complexity hidden">
+              <div class="lc-title">📊 Live Complexity (Your Parse)</div>
+              <div id="lc-values"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comparison -->
+        <div class="glass-card complexity-card">
+          <div class="card-header">
+            <span class="card-icon">⚖️</span>
+            <h3>Parser Comparison</h3>
+          </div>
+          <div class="card-body">
+            <div class="comparison-table">
+              <div class="cp-header">
+                <span>Algorithm</span><span>Class</span><span>Time</span><span>Notes</span>
+              </div>
+              <div class="cp-row highlight-row">
+                <span>CYK</span><span>CFG</span><span>O(n³)</span><span>Any CFG in CNF</span>
+              </div>
+              <div class="cp-row">
+                <span>Earley</span><span>CFG</span><span>O(n³)</span><span>Any CFG</span>
+              </div>
+              <div class="cp-row">
+                <span>LL(k)</span><span>CFG</span><span>O(n)</span><span>Restricted class</span>
+              </div>
+              <div class="cp-row">
+                <span>LR(k)</span><span>CFG</span><span>O(n)</span><span>Deterministic CFG</span>
+              </div>
+              <div class="cp-row">
+                <span>GLR</span><span>CFG</span><span>O(n³)</span><span>All CFLs</span>
+              </div>
+            </div>
+            <div class="note-box">
+              <strong>Key Insight:</strong> CYK achieves the <em>best known worst-case</em> for general CFG parsing via
+              dynamic programming. It cannot parse below O(n³) for general CFGs unless P=PSPACE.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer-bar">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <span class="footer-logo">CYK &amp; CNF Parser</span>
+          <span class="footer-sep">·</span>
+          <span>Theory of Computation Simulator</span>
+        </div>
+        <div class="footer-right">
+          <span class="footer-credit">
+            Designed &amp; Built by
+            <strong class="footer-name">Rudrashetty Sujith</strong>
+            <span class="footer-roll">S20240010205</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
